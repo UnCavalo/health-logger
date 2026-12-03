@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -11,115 +11,431 @@
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: #000000;
-      color: #ededeb;
+    :root {
+      --bg: #000000;
+      --surface: #0b0b0d;
+      --surface-2: #141417;
+      --surface-hover: #1c1c21;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #ededeb;
+      --muted: #8e8e93;
+      --accent: #d97757;
+      --accent-soft: rgba(217, 119, 87, 0.14);
+      --accent-border: rgba(217, 119, 87, 0.32);
+      --water: #60a5fa;
+      --water-soft: rgba(96, 165, 250, 0.10);
+      --water-border: rgba(96, 165, 250, 0.24);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
+      margin: 0;
+      padding: 20px 16px 36px;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      -webkit-font-smoothing: antialiased;
     }
-    iframe {
-      position: fixed;
-      inset: 0;
+    .shell {
       width: 100%;
-      height: 100dvh;
-      border: 0;
-      background: #000000;
-      display: none;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .setup {
-      display: none;
-      height: 100dvh;
-      padding: 24px 18px;
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 2px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .gear-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 10px 2px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+      font-variant-numeric: tabular-nums;
     }
-    .card {
-      width: 100%;
-      max-width: 400px;
-      background: #0b0b0d;
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 18px;
-      padding: 20px;
+    button:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    button:active:not(:disabled) { transform: scale(0.985); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .btn-water {
+      flex-direction: column;
+      gap: 2px;
+      padding: 11px 6px;
+      background: var(--water-soft);
+      border-color: var(--water-border);
+      color: var(--water);
+      font-weight: 600;
     }
-    h1 { margin: 0 0 6px; font-size: 19px; font-weight: 600; }
-    p { margin: 0 0 14px; font-size: 13px; color: #8e8e93; line-height: 1.45; }
+    .btn-water small { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .btn-refisal {
+      margin-top: 8px;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+    .btn-refisal .ref-left { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+    .btn-refisal .ref-title { font-size: 14px; font-weight: 600; color: var(--accent); }
+    .btn-refisal .ref-sub { font-size: 11.5px; color: var(--muted); }
+    .btn-refisal .ref-tag {
+      font-size: 11px; font-weight: 600; color: var(--accent);
+      background: rgba(217, 119, 87, 0.16); padding: 4px 8px; border-radius: 999px;
+    }
+    .hint { font-size: 11.5px; color: var(--muted); margin: 0 0 10px 2px; }
     input {
       width: 100%;
       padding: 13px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: #000000;
-      color: #ededeb;
-      font-size: 14px;
-      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      margin-bottom: 10px;
       outline: none;
     }
-    input:focus { border-color: #d97757; }
-    button {
-      width: 100%;
-      padding: 13px;
-      border: 0;
-      border-radius: 12px;
-      background: #ededeb;
-      color: #000000;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+    input::placeholder { color: #5c5c62; }
+    input:focus { border-color: var(--accent); }
+    .btn-primary { background: var(--text); color: #000000; border-color: transparent; font-weight: 600; }
+    .btn-primary:hover:not(:disabled) { background: #ffffff; border-color: transparent; }
+    .btn-quiet { background: transparent; color: var(--muted); font-size: 13px; padding: 11px 10px; }
+    .btn-quiet:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+    #statusBox {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
     }
+    .status-head { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .status-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+    .macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .macro-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 9px 6px;
+      border-radius: 10px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .macro-pill span { display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 2px; }
+    .macro-pill b { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .pill-stim b { color: var(--accent); }
+    .pill-water { grid-column: span 3; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; }
+    .pill-water span { margin: 0; font-size: 11.5px; }
+    .pill-water b { color: var(--water); font-size: 14px; }
+    .meta-line { font-size: 11px; color: #5c5c62; margin-top: 8px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <iframe id="appFrame" allow="clipboard-read; clipboard-write"></iframe>
-
-  <div class="setup" id="setupView">
-    <div class="card">
-      <h1>Connect Health Logger</h1>
-      <p>Paste your deployed Google Apps Script Web App <b>/exec</b> URL once to link this standalone app.</p>
-      <input id="urlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-      <button type="button" onclick="saveUrl()">Save &amp; Launch</button>
+  <div class="shell">
+    <div class="topbar">
+      <h1>Health Logger</h1>
+      <div class="top-right">
+        <span class="pill">Recomp · -250 kcal</span>
+        <button type="button" class="gear-btn" onclick="toggleSetup()">Setup</button>
+      </div>
     </div>
+
+    <div class="panel hidden" id="setupPanel">
+      <div class="section-title">Apps Script Connection</div>
+      <p class="hint">Deploy your script with <b>Who has access: Anyone</b>, then paste its <b>/exec</b> URL here.</p>
+      <input id="urlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      <input id="secretInput" type="password" placeholder="Optional WEB_APP_SECRET (if set in Script Properties)">
+      <button type="button" class="btn-primary btn-full" onclick="saveConfig()">Save Connection</button>
+    </div>
+
+    <div id="appPanels">
+      <div class="panel">
+        <div class="section-title">Hydration &amp; Electrolytes</div>
+        <div class="grid-3">
+          <button type="button" class="btn-water" id="water250Btn" onclick="logWater(250, 'Glass (250 ml)')">250 ml<small>Glass</small></button>
+          <button type="button" class="btn-water" id="water300Btn" onclick="logWater(300, '300 ml')">300 ml<small>Bottle</small></button>
+          <button type="button" class="btn-water" id="water600Btn" onclick="logWater(600, '600 ml')">600 ml<small>Large</small></button>
+        </div>
+        <button type="button" class="btn-full btn-refisal" id="refisalBtn" onclick="logRefisal()">
+          <span class="ref-left">
+            <span class="ref-title">Refisal Hidractiv Pro</span>
+            <span class="ref-sub">1 sachet · 42 kcal · 10g C · 600 ml water</span>
+          </span>
+          <span class="ref-tag">+1 Pack</span>
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">Quick Meal</div>
+        <p class="hint">Name | kcal | P | C | F | Alc(g) | Caff(mg) | Meal</p>
+        <input type="text" id="rawInput" placeholder="Paste macro line..." autocomplete="off">
+        <div class="grid-2">
+          <button type="button" class="btn-primary" id="pasteBtn" onclick="pasteAndSubmit()">Paste &amp; Log</button>
+          <button type="button" id="logBtn" onclick="submitLog()">Log Meal</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">Sync &amp; Totals</div>
+        <button type="button" class="btn-full" id="syncBtn" onclick="checkLiveTotals()" style="margin-bottom:8px;">View Today's Live Totals</button>
+        <div class="grid-2">
+          <button type="button" class="btn-quiet" id="emailBtn" onclick="triggerEmailSync()">Daily Email Sync</button>
+          <button type="button" class="btn-quiet" id="longevityBtn" onclick="triggerLongevitySync()">180d Longevity</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusBox"></div>
   </div>
 
   <script>
-    // Optional: paste your Apps Script /exec URL directly here so you never see the setup screen
-    const HARDCODED_APP_URL = "https://script.google.com/macros/s/AKfycbzevY8KkBKjUJQ1NQqBbRSSZ86CKR6nNzl1FTSU9PspHX1WIiF5eyPLBHci82VLMOu_Ag/exec";
-    const STORAGE_KEY = "health_logger_exec_url";
+    const URL_KEY = 'health_logger_exec_url';
+    const SECRET_KEY = 'health_logger_secret';
+    let busy = false;
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    function launch(url) {
-      const frame = document.getElementById('appFrame');
-      document.getElementById('setupView').style.display = 'none';
-      frame.src = url;
-      frame.style.display = 'block';
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function saveUrl() {
-      const val = document.getElementById('urlInput').value.trim();
-      if (!val.startsWith('https://script.google.com/')) {
-        alert('Please enter your https://script.google.com/macros/s/.../exec URL.');
+    function setBusy(on) {
+      busy = on;
+      ['logBtn', 'pasteBtn', 'water250Btn', 'water300Btn', 'water600Btn', 'refisalBtn', 'syncBtn', 'emailBtn', 'longevityBtn']
+        .forEach(id => { const b = document.getElementById(id); if (b) b.disabled = on; });
+    }
+
+    function toggleSetup(forceShow) {
+      const p = document.getElementById('setupPanel');
+      const show = forceShow !== undefined ? forceShow : p.classList.contains('hidden');
+      p.classList.toggle('hidden', !show);
+      if (show) {
+        document.getElementById('urlInput').value = localStorage.getItem(URL_KEY) || '';
+        document.getElementById('secretInput').value = localStorage.getItem(SECRET_KEY) || '';
+      }
+    }
+
+    function saveConfig() {
+      const url = document.getElementById('urlInput').value.trim();
+      const secret = document.getElementById('secretInput').value.trim();
+      if (!url.startsWith('https://script.google.com/')) {
+        alert('Paste your https://script.google.com/macros/s/.../exec URL.');
         return;
       }
-      localStorage.setItem(STORAGE_KEY, val);
-      launch(val);
+      localStorage.setItem(URL_KEY, url);
+      localStorage.setItem(SECRET_KEY, secret);
+      toggleSetup(false);
     }
 
-    const params = new URLSearchParams(location.search);
-    if (params.get('reset') === '1') localStorage.removeItem(STORAGE_KEY);
-
-    const targetUrl = HARDCODED_APP_URL || localStorage.getItem(STORAGE_KEY);
-    if (targetUrl) {
-      launch(targetUrl);
-    } else {
-      document.getElementById('setupView').style.display = 'flex';
+    async function callApi(payload) {
+      const url = localStorage.getItem(URL_KEY);
+      if (!url) { toggleSetup(true); throw new Error('Set your Apps Script /exec URL in Setup first.'); }
+      const secret = localStorage.getItem(SECRET_KEY) || '';
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, secret })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Request failed');
+      return json.data;
     }
+
+    function renderTotalsHtml(title, itemLine, dailyTotal, apiCode, hydrationMl, accentColor) {
+      const waterVal = (hydrationMl !== undefined && hydrationMl !== null)
+        ? hydrationMl
+        : (dailyTotal && dailyTotal.hydrationMl !== undefined ? dailyTotal.hydrationMl : null);
+      const headColor = accentColor || '#4ade80';
+      return (
+        '<div class="status-head" style="color:' + headColor + ';">' + escHtml(title) + '</div>' +
+        (itemLine ? '<div class="status-sub">' + escHtml(itemLine) + '</div>' : '') +
+        '<div class="section-title" style="margin:0 0 6px 0;">Today (' + (dailyTotal.items ? dailyTotal.items.length : 0) + ' food logs)</div>' +
+        '<div class="macro-grid">' +
+          '<div class="macro-pill"><span>Kcal</span><b>' + dailyTotal.calories + '</b></div>' +
+          '<div class="macro-pill"><span>Protein</span><b>' + dailyTotal.proteinGrams + 'g</b></div>' +
+          '<div class="macro-pill"><span>Carbs</span><b>' + dailyTotal.carbsGrams + 'g</b></div>' +
+          '<div class="macro-pill"><span>Fat</span><b>' + dailyTotal.fatGrams + 'g</b></div>' +
+          '<div class="macro-pill pill-stim"><span>Caffeine</span><b>' + dailyTotal.caffeineMg + 'mg</b></div>' +
+          '<div class="macro-pill pill-stim"><span>Alcohol</span><b>' + dailyTotal.alcoholGrams + 'g</b></div>' +
+          (waterVal !== null ? '<div class="macro-pill pill-water"><span>Water Today</span><b>' + waterVal + ' ml</b></div>' : '') +
+        '</div>' +
+        (dailyTotal.lastCaffeineTime && dailyTotal.lastCaffeineTime !== 'None' ? '<div style="font-size:12px;color:#d97757;margin-top:8px;">Last caffeine · ' + escHtml(dailyTotal.lastCaffeineTime) + '</div>' : '') +
+        (apiCode ? '<div class="meta-line">Google Health API · HTTP ' + escHtml(apiCode) + '</div>' : '')
+      );
+    }
+
+    function showMsg(html) {
+      const box = document.getElementById('statusBox');
+      box.style.display = 'block';
+      box.innerHTML = html;
+    }
+
+    async function logWater(ml, label) {
+      if (busy) return;
+      showMsg('<div class="status-sub" style="margin:0;">Logging ' + escHtml(label) + '...</div>');
+      setBusy(true);
+      try {
+        const res = await callApi({ action: 'water', ml });
+        showMsg(
+          '<div class="status-head" style="color:#60a5fa;">Logged +' + res.addedMl + ' ml</div>' +
+          '<div class="status-sub" style="margin-bottom:6px;">Water today: <b style="color:#ededeb;">' + res.todayHydration.totalMl + ' ml</b> · ' + res.todayHydration.logs + ' logs (last ' + escHtml(res.todayHydration.lastAt) + ')</div>' +
+          '<div class="meta-line">Google Health API · HTTP ' + escHtml(res.apiCode) + '</div>'
+        );
+      } catch (err) {
+        showMsg('<div class="status-head" style="color:#f87171;">Hydration Error</div><div class="status-sub" style="margin:0;">' + escHtml(err.message) + '</div>');
+      } finally { setBusy(false); }
+    }
+
+    async function logRefisal() {
+      if (busy) return;
+      showMsg('<div class="status-sub" style="margin:0;">Logging Refisal Hidractiv Pro...</div>');
+      setBusy(true);
+      try {
+        const res = await callApi({ action: 'refisal' });
+        const title = res.duplicate ? 'Refisal already logged moments ago' : 'Refisal Hidractiv Pro logged';
+        showMsg(renderTotalsHtml(title, '1 sachet · 42 kcal · 10g C · +600 ml water', res.dailyTotal, res.apiCode, res.todayHydration.totalMl, '#d97757'));
+      } catch (err) {
+        showMsg('<div class="status-head" style="color:#f87171;">Refisal Error</div><div class="status-sub" style="margin:0;">' + escHtml(err.message) + '</div>');
+      } finally { setBusy(false); }
+    }
+
+    async function pasteAndSubmit() {
+      if (busy) return;
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) { document.getElementById('rawInput').value = text.trim(); submitLog(); }
+      } catch (err) { alert('Long-press the text box to paste, then tap Log Meal.'); }
+    }
+
+    async function submitLog() {
+      if (busy) return;
+      const raw = document.getElementById('rawInput').value.trim();
+      if (!raw) { alert('Paste a food code line first.'); return; }
+      showMsg('<div class="status-sub" style="margin:0;">Writing to Google Health API...</div>');
+      setBusy(true);
+      try {
+        const res = await callApi({ action: 'meal', raw });
+        document.getElementById('rawInput').value = '';
+        let extra = '';
+        if (res.item.caffeineMg > 0) extra += ' · ' + res.item.caffeineMg + 'mg Caff';
+        if (res.item.alcoholGrams > 0) extra += ' · ' + res.item.alcoholGrams + 'g Alc';
+        const desc = res.item.name + ' (' + res.item.calories + ' kcal · ' + res.item.proteinGrams + 'g P' + extra + ')';
+        showMsg(renderTotalsHtml(res.duplicate ? 'Duplicate ignored' : 'Meal logged', desc, res.dailyTotal, res.apiCode));
+      } catch (err) {
+        showMsg('<div class="status-head" style="color:#f87171;">Log Error</div><div class="status-sub" style="margin:0;">' + escHtml(err.message) + '</div>');
+      } finally { setBusy(false); }
+    }
+
+    async function checkLiveTotals() {
+      if (busy) return;
+      showMsg('<div class="status-sub" style="margin:0;">Fetching today\'s live totals...</div>');
+      setBusy(true);
+      try {
+        const todayData = await callApi({ action: 'totals' });
+        showMsg(renderTotalsHtml('Live Google Health Totals', '', todayData, 200, todayData.hydrationMl));
+      } catch (err) {
+        showMsg('<div class="status-head" style="color:#f87171;">Error</div><div class="status-sub" style="margin:0;">' + escHtml(err.message) + '</div>');
+      } finally { setBusy(false); }
+    }
+
+    async function triggerEmailSync() {
+      if (busy) return;
+      showMsg('<div class="status-sub" style="margin:0;">Fetching 7-day metrics and sending email...</div>');
+      setBusy(true);
+      try {
+        const res = await callApi({ action: 'email' });
+        const info = 'Sent ' + res.sentAt + ' · Sleep: ' + res.latestSleep + ' · HRV: ' + res.latestHrv;
+        showMsg(renderTotalsHtml('Daily Sync Email Sent', info, res.todayNutrition, 200));
+      } catch (err) {
+        showMsg('<div class="status-head" style="color:#f87171;">Email Sync Error</div><div class="status-sub" style="margin:0;">' + escHtml(err.message) + '</div>');
+      } finally { setBusy(false); }
+    }
+
+    async function triggerLongevitySync() {
+      if (busy) return;
+      showMsg('<div class="status-sub" style="margin:0;">Syncing Longevity Sheet &amp; rollup email...</div>');
+      setBusy(true);
+      try {
+        const res = await callApi({ action: 'longevity' });
+        showMsg(
+          '<div class="status-head" style="color:#d97757;">Longevity Sheet Updated</div>' +
+          '<div class="status-sub">Days: ' + escHtml(res.totalDays) + ' · 30d Sleep: ' + escHtml(res.avgSleep30d) + ' min (±' + escHtml(res.bedStd30d) + 'm)<br>30d HRV / RHR: ' + escHtml(res.avgHrv30d) + ' ms / ' + escHtml(res.avgRhr30d) + ' bpm</div>' +
+          '<a href="' + escHtml(res.sheetUrl) + '" target="_blank" style="color:#d97757;font-size:13px;font-weight:600;text-decoration:none;">Open Longevity Sheet &rarr;</a>'
+        );
+      } catch (err) {
+        showMsg('<div class="status-head" style="color:#f87171;">Longevity Sync Error</div><div class="status-sub" style="margin:0;">' + escHtml(err.message) + '</div>');
+      } finally { setBusy(false); }
+    }
+
+    document.getElementById('rawInput').addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); submitLog(); }
+    });
+
+    if (!localStorage.getItem(URL_KEY)) toggleSetup(true);
   </script>
 </body>
 </html>
